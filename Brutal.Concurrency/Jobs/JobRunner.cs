@@ -314,11 +314,14 @@ public class JobRunner
 
             _jobs.Clear();
             _nextJobIndexToExecute = -1;
-            onCompleteHandler?.Invoke(this, executionResult, lastTickTime);
-
-            // Inserts memory fences to ensure operations before the call are not ordered after the write.
-            // Release semantics will ensure other threads seeing the change, will see previous changes as well.
-            WriteStateSynchronised(JobState.Idle);
+            try
+            {
+                onCompleteHandler?.Invoke(this, executionResult, lastTickTime);
+            }
+            finally
+            {
+                WriteStateSynchronised(JobState.Idle);
+            }
         }
     }
 
